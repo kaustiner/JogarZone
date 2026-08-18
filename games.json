@@ -1,0 +1,14 @@
+{
+  "jogos": [
+    {
+      "slug": "desvia-dos-blocos",
+      "titulo": "Desvia dos Blocos",
+      "categoria": "Arcade",
+      "descricao": "Desvie dos blocos que caem e sobreviva o maximo que conseguir.",
+      "autor": "Kaustiner",
+      "thumb": null,
+      "arquivo": "games/desvia-dos-blocos.html",
+      "adicionadoEm": "2026-08-18T15:02:18.946Z"
+    }
+  ]
+}

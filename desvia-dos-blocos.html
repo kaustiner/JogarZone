@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<title>Desvia dos Blocos</title>
+<script type="application/json" id="meta">
+{
+  "titulo": "Desvia dos Blocos",
+  "categoria": "Arcade",
+  "descricao": "Desvie dos blocos que caem e sobreviva o maximo que conseguir.",
+  "autor": "Kaustiner",
+  "thumb": null
+}
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1620; overflow: hidden; }
+  canvas { display: block; margin: 0 auto; background: #16202c; touch-action: none; }
+  #placar {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-family: system-ui, sans-serif; font-size: 18px;
+  }
+</style>
+</head>
+<body>
+<div id="placar">Pontos: 0</div>
+<canvas id="jogo" width="360" height="640"></canvas>
+<script>
+  const canvas = document.getElementById("jogo");
+  const ctx = canvas.getContext("2d");
+  const placarEl = document.getElementById("placar");
+
+  let jogador = { x: 170, y: 580, w: 24, h: 24, vx: 0 };
+  let blocos = [];
+  let pontos = 0;
+  let tempo = 0;
+  let vivo = true;
+
+  function reiniciar() {
+    jogador.x = 170;
+    blocos = [];
+    pontos = 0;
+    tempo = 0;
+    vivo = true;
+  }
+
+  function mover(dir) {
+    jogador.vx = dir * 4;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") mover(-1);
+    if (e.key === "ArrowRight") mover(1);
+    if (e.key === " " && !vivo) reiniciar();
+  });
+  document.addEventListener("keyup", () => (jogador.vx = 0));
+
+  canvas.addEventListener("touchstart", (e) => {
+    const x = e.touches[0].clientX;
+    mover(x < canvas.width / 2 ? -1 : 1);
+  });
+  canvas.addEventListener("touchend", () => (jogador.vx = 0));
+  canvas.addEventListener("click", () => {
+    if (!vivo) reiniciar();
+  });
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (vivo) {
+      tempo++;
+      jogador.x += jogador.vx;
+      jogador.x = Math.max(0, Math.min(canvas.width - jogador.w, jogador.x));
+
+      if (tempo % 30 === 0) {
+        blocos.push({ x: Math.random() * (canvas.width - 30), y: -30, w: 30, h: 30, vy: 2 + pontos * 0.02 });
+      }
+
+      blocos.forEach((b) => (b.y += b.vy));
+      blocos = blocos.filter((b) => b.y < canvas.height + 30);
+
+      for (const b of blocos) {
+        if (
+          jogador.x < b.x + b.w &&
+          jogador.x + jogador.w > b.x &&
+          jogador.y < b.y + b.h &&
+          jogador.y + jogador.h > b.y
+        ) {
+          vivo = false;
+        }
+      }
+
+      if (tempo % 10 === 0) pontos++;
+      placarEl.textContent = `Pontos: ${pontos}`;
+    }
+
+    ctx.fillStyle = "#ff6b4a";
+    ctx.fillRect(jogador.x, jogador.y, jogador.w, jogador.h);
+
+    ctx.fillStyle = "#4ea8ff";
+    blocos.forEach((b) => ctx.fillRect(b.x, b.y, b.w, b.h));
+
+    if (!vivo) {
+      ctx.fillStyle = "rgba(0,0,0,0.6)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "20px system-ui";
+      ctx.fillText("Você perdeu! Toque pra jogar de novo", canvas.width / 2, canvas.height / 2);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+</body>
+</html>

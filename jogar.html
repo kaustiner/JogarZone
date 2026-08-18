@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jogando — JogaZone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1620;
+    --bar: #182231;
+    --accent: #ff6b4a;
+    --ink: #eef2f7;
+    --ink-dim: #93a2b8;
+    --border: #26344a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); font-family: 'Inter', system-ui, sans-serif; }
+
+  .barra {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+  }
+  .voltar {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .voltar:hover { color: var(--accent); }
+  .titulo-jogo {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ink);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .full {
+    background: var(--accent);
+    border: none;
+    color: #1a0f0a;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .palco { height: calc(100% - 56px); display: flex; align-items: center; justify-content: center; }
+  iframe { width: 100%; height: 100%; border: none; background: #000; }
+
+  .erro { color: var(--ink-dim); text-align: center; padding: 40px; font-family: 'Inter', sans-serif; }
+  .erro strong { color: var(--ink); display: block; margin-bottom: 8px; font-family: 'Fredoka', sans-serif; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="barra">
+  <a class="voltar" href="index.html">← Voltar</a>
+  <span class="titulo-jogo" id="tituloJogo"></span>
+  <button class="full" id="btnFull">Tela cheia</button>
+</div>
+
+<div class="palco" id="palco"></div>
+
+<script>
+  function pegarSlug() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("jogo");
+  }
+
+  async function iniciar() {
+    const slug = pegarSlug();
+    const palco = document.getElementById("palco");
+
+    if (!slug) {
+      palco.innerHTML = `<div class="erro"><strong>Nenhum jogo selecionado</strong>Volte pra escolher um jogo.</div>`;
+      return;
+    }
+
+    let jogo = null;
+    try {
+      const resp = await fetch("games.json", { cache: "no-store" });
+      const dados = await resp.json();
+      jogo = (dados.jogos || []).find((j) => j.slug === slug);
+    } catch (e) {
+      console.error(e);
+    }
+
+    if (!jogo) {
+      palco.innerHTML = `<div class="erro"><strong>Jogo não encontrado</strong>Ele pode ter sido removido. Volte pro catálogo.</div>`;
+      return;
+    }
+
+    document.title = jogo.titulo + " — JogaZone";
+    document.getElementById("tituloJogo").textContent = jogo.titulo;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = jogo.arquivo;
+    iframe.id = "frameJogo";
+    palco.appendChild(iframe);
+  }
+
+  document.getElementById("btnFull").addEventListener("click", () => {
+    const iframe = document.getElementById("frameJogo");
+    if (iframe && iframe.requestFullscreen) iframe.requestFullscreen();
+  });
+
+  iniciar();
+</script>
+
+</body>
+</html>
